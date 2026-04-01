@@ -1,0 +1,80 @@
+---
+title: "DSC 502 HW6 Problem 2"
+output: html_document
+date: "2026-04-01"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+```
+
+## Load the Data
+
+```{r}
+load("house_prices.rda")
+house_prices$date <- as.Date(house_prices$date)
+str(house_prices)
+```
+
+## Problem 2(a): House Price Index Over Time by State
+
+```{r}
+p1 <- ggplot(house_prices, aes(x = date, y = house_price_index)) +
+  geom_line() +
+  facet_wrap(~ state) +
+  scale_x_date(
+    breaks = as.Date(c("1980-01-01", "2000-01-01", "2020-01-01")),
+    labels = c("'80", "'00", "'20")
+  ) +
+  labs(
+    title = "House Price Index Over Time by State",
+    x = "Year",
+    y = "House Price Index"
+  ) +
+  theme_minimal()
+
+p1
+```
+
+## Problem 2(b): Reshape the Data
+
+```{r}
+house_reshaped <- gather(
+  house_prices,
+  key = "measure",
+  value = "value",
+  -date,
+  -state,
+  -house_price_perc
+)
+
+head(house_reshaped)
+```
+
+## Problem 2(c): Combined Plot
+
+```{r}
+p2 <- ggplot(house_reshaped, aes(x = date, y = value, color = measure)) +
+  geom_line() +
+  facet_wrap(~ state) +
+  scale_x_date(
+    breaks = as.Date(c("1980-01-01", "2000-01-01", "2020-01-01")),
+    labels = c("'80", "'00", "'20")
+  ) +
+  labs(
+    title = "House Price Index and Unemployment Percentage Over Time by State",
+    x = "Year",
+    y = "Value",
+    color = "Measure"
+  ) +
+  theme_minimal()
+
+p2
+```
+
+## Comment on the Combined Graph
+
+These graphs work well, however they are not the best graph for presenting these two variables together because house_price_index and unemploy_perc are on different scales. The house price index values are much larger, so the unemployment line appears compressed near the bottom of each facet. The graph does show both trends over time, but separate graphs or a standardized scale would make the comparison clearer.
